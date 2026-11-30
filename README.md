@@ -7,7 +7,7 @@
 <p align="center">A live Wi‑Fi meter for your Mac: see how strong your signal is right now, how your connection is doing, and how far your router reaches.</p>
 
 <p align="center">
-  <a href="../../releases/latest">Download</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee ☕</a>
+  <a href="https://signaloapp.pages.dev">Website</a> · <a href="../../releases/latest">Download</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee ☕</a>
 </p>
 
 <p align="center">

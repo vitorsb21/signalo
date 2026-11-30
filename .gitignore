@@ -3,3 +3,8 @@ build/
 *.zip
 *.dmg
 .DS_Store
+video/
+Signalo-video.mp4
+
+# wrangler files
+.wrangler/
