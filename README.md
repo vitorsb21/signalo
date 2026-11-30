@@ -7,6 +7,10 @@
 <p align="center">A live Wi‑Fi meter for your Mac: see how strong your signal is right now, how your connection is doing, and how far your router reaches.</p>
 
 <p align="center">
+  <a href="../../releases/latest">Download</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee ☕</a>
+</p>
+
+<p align="center">
   <img src="docs/live.png" width="720" alt="Signalo Live tab">
 </p>
 
@@ -76,6 +80,12 @@ The app icon is drawn in code: `swift Ferramentas/gerar-icone.swift Recursos/Sig
 - The speed test downloads over 4 connections at once from `speed.cloudflare.com` for 8 seconds, then uploads for 6 seconds.
 - Distance uses the log‑distance path loss model: signal drops by about 30 dB every time the distance grows 10×, indoors. Calibrating replaces the default "signal at 1 meter" with your router's real value.
 
+## Support
+
+Signalo is free. If it helps you find the best spot for your Wi‑Fi, you can [buy me a coffee on Ko-fi](https://ko-fi.com/vitorsb) ☕
+
 ## License
 
-[MIT](LICENSE)
+Copyright © 2026 Vitor Baltazar.
+
+Signalo is free software, released under the [GNU General Public License v3.0](LICENSE) starting with version 1.2. You can use, study, share and change it, but any copy or modified version you distribute must also be released under the GPL-3.0, with its source code. Versions 1.0 to 1.1.2 were released under the MIT License.

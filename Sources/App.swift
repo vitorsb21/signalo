@@ -106,6 +106,9 @@ final class MedidorWiFi: NSObject, ObservableObject, CLLocationManagerDelegate {
     var snr: Int { rssi - ruido }
 }
 
+/// Versão que está no Info.plist (definida no build.sh).
+let versaoDoApp = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+
 extension Notification.Name {
     static let signaloAcordou = Notification.Name("signaloAcordou")
 }
@@ -215,6 +218,20 @@ struct TelaPrincipal: View {
             .tag("range")
         }
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Text("v\(versaoDoApp)")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .help("Signalo version")
+            }
+            // Café: só abre o navegador quando a pessoa clica
+            ToolbarItem(placement: .primaryAction) {
+                Link(destination: URL(string: "https://ko-fi.com/vitorsb")!) {
+                    Label("Buy me a coffee", systemImage: "cup.and.saucer.fill")
+                        .labelStyle(.titleAndIcon)
+                }
+                .help("Signalo is free. Opens ko-fi.com/vitorsb in your browser")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button { privacidade.mostrar = true } label: { Image(systemName: "hand.raised") }
                     .help("Privacy")
