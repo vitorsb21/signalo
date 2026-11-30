@@ -227,8 +227,16 @@ struct TelaPrincipal: View {
             // Café: só abre o navegador quando a pessoa clica
             ToolbarItem(placement: .primaryAction) {
                 Link(destination: URL(string: "https://ko-fi.com/vitorsb")!) {
-                    Label("Buy me a coffee", systemImage: "cup.and.saucer.fill")
-                        .labelStyle(.titleAndIcon)
+                    HStack(alignment: .center, spacing: 6) {
+                        Image(systemName: "cup.and.saucer.fill")
+                            .font(.system(size: 13, weight: .medium))
+                            .frame(height: 16, alignment: .center)
+                        Text("Buy me a coffee")
+                            .font(.system(size: 13))
+                            .frame(height: 16, alignment: .center)
+                    }
+                    .padding(.horizontal, 6)
+                    .fixedSize()
                 }
                 .help("Signalo is free. Opens ko-fi.com/vitorsb in your browser")
             }
