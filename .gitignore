@@ -1,4 +1,5 @@
 Signalo.app/
 build/
 *.zip
+*.dmg
 .DS_Store

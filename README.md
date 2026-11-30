@@ -47,9 +47,9 @@ Distances are estimates. Walls, doors and furniture weaken the signal, so a spot
 
 ## Install
 
-1. Download `Signalo.zip` from the [latest release](../../releases/latest) and unzip it.
-2. Move `Signalo.app` to your Applications folder.
-3. Signalo isn't signed with a paid Apple Developer ID, so macOS blocks it the first time. Open it once, click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Signalo.
+1. Download `Signalo.dmg` from the [latest release](../../releases/latest) and open it.
+2. Drag **Signalo** onto the **Applications** folder in the window that appears.
+3. Signalo isn't signed with a paid Apple Developer ID, so macOS blocks it the first time. Open it once, click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Signalo. The installer window shows these steps too.
 4. Click **Continue** on the privacy screen and **Allow** when macOS asks for Location, so Signalo can show your network name.
 
 ## Build from source
@@ -62,6 +62,8 @@ cd signalo
 ./build.sh
 open Signalo.app
 ```
+
+To make the installer (`Signalo.dmg`, with the drag‑to‑Applications window), run `./empacotar.sh` instead.
 
 `build.sh` makes a universal app (Intel and Apple Silicon) and signs it ad‑hoc. Each new build looks like a new app to macOS, so it asks for Location permission again.
 
