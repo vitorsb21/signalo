@@ -217,34 +217,7 @@ struct TelaPrincipal: View {
             .tabItem { Label("Range", systemImage: "dot.radiowaves.left.and.right") }
             .tag("range")
         }
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Text("v\(versaoDoApp)")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    .padding(.horizontal, 6)
-                    .help("Signalo version")
-            }
-            // Café: só abre o navegador quando a pessoa clica
-            ToolbarItem(placement: .primaryAction) {
-                Link(destination: URL(string: "https://ko-fi.com/vitorsb")!) {
-                    HStack(alignment: .center, spacing: 6) {
-                        Image(systemName: "cup.and.saucer.fill")
-                            .font(.system(size: 13, weight: .medium))
-                            .frame(height: 16, alignment: .center)
-                        Text("Buy me a coffee")
-                            .font(.system(size: 13))
-                            .frame(height: 16, alignment: .center)
-                    }
-                    .padding(.horizontal, 6)
-                    .fixedSize()
-                }
-                .help("Signalo is free. Opens ko-fi.com/vitorsb in your browser")
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button { privacidade.mostrar = true } label: { Image(systemName: "hand.raised") }
-                    .help("Privacy")
-            }
-        }
+        .modifier(BarraDeCima { privacidade.mostrar = true })
         .sheet(isPresented: $privacidade.mostrar, onDismiss: { privacidade.marcarVisto(); m.pedirPermissao() }) {
             AvisoPrivacidade { privacidade.marcarVisto(); m.pedirPermissao() }
         }
@@ -343,5 +316,59 @@ struct SignaloApp: App {
             TelaPrincipal()
         }
         .windowResizability(.contentMinSize)
+    }
+}
+
+// MARK: - Barra de cima
+
+/// Versão, café e privacidade. No macOS 26 os botões vizinhos viram uma bolha só,
+/// então lá um espaço separa o café (apoio) da privacidade (configuração do app).
+struct BarraDeCima: ViewModifier {
+    let abrirPrivacidade: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.toolbar {
+                ToolbarItem(placement: .navigation) { versao }
+                ToolbarItem(placement: .primaryAction) { cafe }
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarItem(placement: .primaryAction) { privacidade }
+            }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .navigation) { versao }
+                ToolbarItem(placement: .primaryAction) { cafe }
+                ToolbarItem(placement: .primaryAction) { privacidade }
+            }
+        }
+    }
+
+    private var versao: some View {
+        Text("v\(versaoDoApp)")
+            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            .padding(.horizontal, 6)
+            .help("Signalo version")
+    }
+
+    // Café: só abre o navegador quando a pessoa clica
+    private var cafe: some View {
+        Link(destination: URL(string: "https://ko-fi.com/vitorsb")!) {
+            HStack(alignment: .center, spacing: 6) {
+                Image(systemName: "cup.and.saucer.fill")
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(height: 16, alignment: .center)
+                Text("Buy me a coffee")
+                    .font(.system(size: 13))
+                    .frame(height: 16, alignment: .center)
+            }
+            .padding(.horizontal, 6)
+            .fixedSize()
+        }
+        .help("Signalo is free. Opens ko-fi.com/vitorsb in your browser")
+    }
+
+    private var privacidade: some View {
+        Button(action: abrirPrivacidade) { Image(systemName: "hand.raised") }
+            .help("Privacy")
     }
 }
