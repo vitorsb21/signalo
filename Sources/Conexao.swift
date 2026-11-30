@@ -68,12 +68,27 @@ final class MedidorConexao: ObservableObject {
     @Published var pingInternet = HistoricoPing()
 
     private var tarefa: Task<Void, Never>?
+    private var observador: NSObjectProtocol?
+    private var acordou = false
+    private var ultimaVolta = Date()
 
     init() {
+        // O MedidorWiFi avisa quando o Mac acorda ou a tela desbloqueia
+        observador = NotificationCenter.default.addObserver(forName: .signaloAcordou, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.acordou = true }
+        }
         tarefa = Task { [weak self] in
             var voltas = 0
             while !Task.isCancelled {
                 guard let self else { return }
+                // Depois de dormir, as respostas antigas não valem mais e o modem pode ter mudado
+                if self.acordou || Date().timeIntervalSince(self.ultimaVolta) > 10 {
+                    self.acordou = false
+                    self.pingModem = HistoricoPing()
+                    self.pingInternet = HistoricoPing()
+                    voltas = 0
+                }
+                self.ultimaVolta = Date()
                 if voltas % 15 == 0 { self.modem = await enderecoDoModem() }
                 async let a: Double? = self.modem == nil ? nil : pingar(self.modem!)
                 async let b: Double? = pingar("1.1.1.1")

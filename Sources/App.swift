@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import Charts
 import CoreWLAN
@@ -26,7 +27,9 @@ final class MedidorWiFi: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let cliente = CWWiFiClient.shared()
     private let local = CLLocationManager()
     private var timer: Timer?
-    private let limiteHistorico = 300 // 5 minutos, 1 leitura por segundo
+    private let janela: TimeInterval = 300 // o gráfico mostra só os últimos 5 minutos
+    private var atividade: NSObjectProtocol?
+    private var observadores: [NSObjectProtocol] = []
 
     override init() {
         super.init()
@@ -34,10 +37,34 @@ final class MedidorWiFi: NSObject, ObservableObject, CLLocationManagerDelegate {
         permissaoLocal = local.authorizationStatus
         // Só pede a Localização depois que a pessoa leu o aviso de privacidade
         if UserDefaults.standard.bool(forKey: "avisoPrivacidadeVisto") { pedirPermissao() }
+        // Sem isso o macOS deixa o app "cochilando" (App Nap) quando a janela
+        // fica escondida ou a tela bloqueia, e as leituras ficam lentas.
+        atividade = ProcessInfo.processInfo.beginActivity(
+            options: .userInitiatedAllowingIdleSystemSleep, reason: "Live Wi-Fi meter")
         ler()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.ler() }
         }
+        timer?.tolerance = 0.1
+
+        // Quando o Mac acorda ou a tela é desbloqueada, recomeça na hora
+        let ws = NSWorkspace.shared.notificationCenter
+        for nome in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
+            observadores.append(ws.addObserver(forName: nome, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.recomecar() }
+            })
+        }
+        observadores.append(DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.recomecar() }
+            })
+    }
+
+    // Joga fora o que ficou velho durante o bloqueio e lê de novo na hora
+    func recomecar() {
+        historico.removeAll { Date().timeIntervalSince($0.hora) > 10 }
+        ler()
+        NotificationCenter.default.post(name: .signaloAcordou, object: nil)
     }
 
     func pedirPermissao() {
@@ -68,12 +95,19 @@ final class MedidorWiFi: NSObject, ObservableObject, CLLocationManagerDelegate {
             default: banda = "—"
             }
         }
-        historico.append(Amostra(hora: Date(), rssi: rssi))
-        if historico.count > limiteHistorico { historico.removeFirst(historico.count - limiteHistorico) }
+        let agora = Date()
+        // Se passou muito tempo sem leitura (Mac dormindo), o gráfico recomeça
+        if let ultima = historico.last, agora.timeIntervalSince(ultima.hora) > 10 { historico.removeAll() }
+        historico.append(Amostra(hora: agora, rssi: rssi))
+        historico.removeAll { agora.timeIntervalSince($0.hora) > janela }
     }
 
     // Diferença entre o sinal e o ruído: quanto maior, mais limpa a conexão
     var snr: Int { rssi - ruido }
+}
+
+extension Notification.Name {
+    static let signaloAcordou = Notification.Name("signaloAcordou")
 }
 
 // MARK: - Textos simples
@@ -258,6 +292,7 @@ struct TelaPrincipal: View {
                             }
                         }
                     }
+                    .chartXScale(domain: Date().addingTimeInterval(-300) ... Date())
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .minute)) { _ in
                             AxisGridLine()
