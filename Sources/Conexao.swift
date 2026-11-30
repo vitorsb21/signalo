@@ -316,7 +316,7 @@ struct SecaoConexao: View {
     private var cartaoVelocidade: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Internet speed").font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 18) {
+            HStack(alignment: .top, spacing: 24) {
                 valorVelocidade(icone: "arrow.down.circle.fill", nome: "Download",
                                 valor: t.fase == .baixando ? t.aoVivo : t.download, ativo: t.fase == .baixando)
                 valorVelocidade(icone: "arrow.up.circle.fill", nome: "Upload",
@@ -348,13 +348,16 @@ struct SecaoConexao: View {
     }
 
     private func valorVelocidade(icone: String, nome: String, valor: Double?, ativo: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: icone).foregroundStyle(ativo ? Color.accentColor : .secondary)
-            Text(valor.map(mbps) ?? "—")
-                .font(.system(.title2, design: .rounded).weight(.semibold))
-                .monospacedDigit()
-            Text("Mbps").font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 1) {
+            Label(nome, systemImage: icone)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(ativo ? Color.accentColor : .secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(valor.map(mbps) ?? "—")
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
+                    .monospacedDigit()
+                Text("Mbps").font(.caption).foregroundStyle(.secondary)
+            }
         }
-        .help(nome)
     }
 }
