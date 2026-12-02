@@ -7,7 +7,7 @@
 <p align="center">A live Wi‑Fi meter for your Mac: see how strong your signal is right now, how your connection is doing, and how far your router reaches.</p>
 
 <p align="center">
-  <a href="https://signaloapp.pages.dev">Website</a> · <a href="../../releases/latest">Download</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee ☕</a>
+  <a href="https://signaloapp.pages.dev">Website</a> · <a href="../../releases/latest">Download</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee ☕</a> · <a href="https://github.com/vitorsb21/signalo-android">Signalo for Android</a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 - **Signal gauge:** signal strength in percent and dBm, updated every second, with a plain‑English rating (Excellent, Good, Fair, Weak, Very weak).
 - **Wi‑Fi details:** link speed between your Mac and the router, interference (noise and signal margin), band (2.4, 5 or 6 GHz) and channel.
 - **Connection:** how fast the router and the internet answer, how many replies get lost, and how much the timing wobbles. If the internet is slow but the router is fast, the problem is your provider, not your Wi‑Fi.
-- **Speed test:** download and upload in about 15 seconds, only when you press the button.
+- **Speed test:** download and upload in about 15 seconds, only when you press the button. Past tests are kept in a **history** with your average and best download.
 - **Signal history:** a chart of the last 5 minutes.
 
 **Range tab**
@@ -34,6 +34,13 @@
 - **A range map** with the router in the middle and rings showing how far excellent, good, weak and edge signal reach.
 - **Meters or feet.**
 - **Calibration:** stand next to your router, press one button, and Signalo learns how strong your router really is, for better estimates.
+
+**Neighbors tab**
+
+- **How many Wi‑Fi networks are around you**, on a radar with your network in the middle. Networks on your channel show in red; click a dot to see its channel and signal.
+- **A plain answer:** whether your channel is all yours, fine, busy or crowded, and if a better channel is free, which one.
+- **How do I change it?** opens your router's page with the steps. After you switch, Signalo shows a before‑and‑after.
+- Searches again by itself every 45 seconds. Signalo only counts your neighbors' networks; it never shows or stores their names.
 
 Distances are estimates. Walls, doors and furniture weaken the signal, so a spot behind a wall will look farther away than it is.
 
@@ -75,7 +82,7 @@ The app icon is drawn in code: `swift Ferramentas/gerar-icone.swift Recursos/Sig
 
 ## How it works
 
-- Signal, noise, link speed, band and channel come from Apple's CoreWLAN framework.
+- Signal, noise, link speed, band and channel come from Apple's CoreWLAN framework, which also scans for the networks around you in the Neighbors tab.
 - Router and internet response times use the system `ping` tool; the router address comes from the system routing table.
 - The speed test downloads over 4 connections at once from `speed.cloudflare.com` for 8 seconds, then uploads for 6 seconds.
 - Distance uses the log‑distance path loss model: signal drops by about 30 dB every time the distance grows 10×, indoors. Calibrating replaces the default "signal at 1 meter" with your router's real value.

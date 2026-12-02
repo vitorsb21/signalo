@@ -26,7 +26,7 @@ private func pingar(_ endereco: String) async -> Double? {
     }.value
 }
 
-private func enderecoDoModem() async -> String? {
+func enderecoDoModem() async -> String? {
     await Task.detached {
         let texto = rodar("/sbin/route", ["-n", "get", "default"])
         for linha in texto.split(separator: "\n") {
@@ -103,6 +103,38 @@ final class MedidorConexao: ObservableObject {
     deinit { tarefa?.cancel() }
 }
 
+// MARK: - Histórico dos testes de velocidade (guardado só neste Mac)
+
+struct TesteFeito: Codable, Identifiable {
+    var id: Date { hora }
+    let hora: Date
+    let download: Double
+    let upload: Double
+}
+
+@MainActor
+final class HistoricoVelocidade: ObservableObject {
+    static let shared = HistoricoVelocidade()
+    @Published private(set) var testes: [TesteFeito] = []
+    @Published var mostrar = false
+    private let chave = "historicoVelocidade"
+
+    init() {
+        if let d = UserDefaults.standard.data(forKey: chave),
+           let t = try? JSONDecoder().decode([TesteFeito].self, from: d) { testes = t }
+        // Pra foto/teste: SIGNALO_TESTE=historico abre a lista direto
+        if ProcessInfo.processInfo.environment["SIGNALO_TESTE"] == "historico" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.mostrar = true }
+        }
+    }
+    func adicionar(_ t: TesteFeito) {
+        testes = Array(([t] + testes).prefix(50))   // os 50 mais recentes, do mais novo pro mais velho
+        salvar()
+    }
+    func apagar() { testes = []; salvar() }
+    private func salvar() { UserDefaults.standard.set(try? JSONEncoder().encode(testes), forKey: chave) }
+}
+
 // MARK: - Teste de velocidade
 
 @MainActor
@@ -135,6 +167,9 @@ final class TesteVelocidade: ObservableObject {
                 upload = try await medirUpload(segundos: 6)
                 aoVivo = 0
                 fase = .pronto
+                if let d = download, let u = upload {
+                    HistoricoVelocidade.shared.adicionar(TesteFeito(hora: Date(), download: d, upload: u))
+                }
             } catch {
                 aoVivo = 0
                 fase = .erro("Couldn't reach the test server. Check your internet and try again.")
@@ -276,6 +311,7 @@ private func mbps(_ v: Double) -> String {
 struct SecaoConexao: View {
     @StateObject private var c = MedidorConexao()
     @StateObject private var t = TesteVelocidade()
+    @ObservedObject private var h = HistoricoVelocidade.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -333,6 +369,13 @@ struct SecaoConexao: View {
             }
             .font(.caption2).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+            if !h.testes.isEmpty {
+                Button { h.mostrar = true } label: {
+                    Label("History (\(h.testes.count))", systemImage: "clock.arrow.circlepath").font(.caption2.weight(.semibold))
+                }
+                .buttonStyle(.link)
+                .popover(isPresented: $h.mostrar, arrowEdge: .bottom) { ListaHistorico(h: h) }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // O botão fica no canto, sem empurrar o título pra baixo
@@ -359,5 +402,45 @@ struct SecaoConexao: View {
                 Text("Mbps").font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// Lista dos testes já feitos, do mais novo pro mais velho.
+struct ListaHistorico: View {
+    @ObservedObject var h: HistoricoVelocidade
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Speed test history").font(.headline)
+            if h.testes.count > 1 {
+                let media = h.testes.map(\.download).reduce(0, +) / Double(h.testes.count)
+                Text("Average download \(mbps(media)) Mbps · best \(mbps(h.testes.map(\.download).max() ?? 0)) Mbps")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(h.testes) { t in
+                        HStack {
+                            Text(t.hora.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Label("\(mbps(t.download))", systemImage: "arrow.down").frame(width: 80, alignment: .leading)
+                            Label("\(mbps(t.upload))", systemImage: "arrow.up").frame(width: 70, alignment: .leading)
+                        }
+                        .font(.callout.monospacedDigit())
+                        .padding(.vertical, 5)
+                        Divider()
+                    }
+                }
+            }
+            .frame(height: min(CGFloat(h.testes.count) * 30 + 4, 300))
+            HStack {
+                Text("Mbps · saved only on this Mac").font(.caption2).foregroundStyle(.secondary)
+                Spacer()
+                Button("Clear history", role: .destructive) { h.apagar(); h.mostrar = false }.controlSize(.small)
+            }
+        }
+        .padding(16)
+        .frame(width: 340)
     }
 }

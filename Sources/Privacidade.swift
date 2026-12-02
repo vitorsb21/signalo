@@ -30,7 +30,7 @@ struct AvisoPrivacidade: View {
             }
 
             item("location.fill", "Why Location permission?",
-                 "macOS requires it before any app can read your Wi‑Fi network's name and details. Signalo never reads or stores where you are.")
+                 "macOS requires it before any app can read your Wi‑Fi network's name and details. Signalo also counts the networks around you, but never shows or stores their names. It never reads or stores where you are.")
             item("dot.radiowaves.left.and.right", "How distance is measured",
                  "Distance to your router and its range are estimated only from Wi‑Fi signal strength. No GPS involved.")
             item("lock.fill", "Your data stays here",

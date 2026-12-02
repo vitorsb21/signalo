@@ -216,6 +216,12 @@ struct TelaPrincipal: View {
             .padding(24)
             .tabItem { Label("Range", systemImage: "dot.radiowaves.left.and.right") }
             .tag("range")
+            Group {
+                if m.conectado { PainelVizinhos() } else { semWiFi }
+            }
+            .padding(24)
+            .tabItem { Label("Neighbors", systemImage: "circle.dotted") }
+            .tag("neighbors")
         }
         .modifier(BarraDeCima { privacidade.mostrar = true })
         .sheet(isPresented: $privacidade.mostrar, onDismiss: { privacidade.marcarVisto(); m.pedirPermissao() }) {
