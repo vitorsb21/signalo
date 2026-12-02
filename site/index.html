@@ -9,6 +9,13 @@
   <meta property="og:description" content="Your Wi-Fi, live. A free, private Wi-Fi meter for Mac and Android.">
   <meta property="og:image" content="img/poster.jpg">
   <link rel="icon" href="img/favicon.png">
+  <link rel="alternate" hreflang="pt-BR" href="https://signaloapp.pages.dev/pt/">
+  <script>
+    // Quem usa o navegador em português vai pra versão em português (a não ser que tenha escolhido o inglês)
+    try {
+      if (!localStorage.getItem("lang") && /^pt/i.test(navigator.language || "")) location.replace("pt/" + location.hash);
+    } catch (e) {}
+  </script>
   <style>
     :root {
       --bg: #fbfbfd;
@@ -120,6 +127,8 @@
     }
     .center { text-align: center; margin-top: 36px; }
     .coffee { text-align: center; }
+    .lang { color: var(--sub); }
+
 
     /* Chave Mac | Android: o que é de uma plataforma some quando a outra está escolhida */
     body[data-plat="mac"] [data-so="android"],
@@ -172,7 +181,7 @@
     <div class="pill">
       <a class="brand" href="#"><img src="img/logo.png" alt="">Signalo</a>
       <div class="switch" aria-label="Platform"><i></i><button type="button" data-p="mac">Mac</button><button type="button" data-p="android">Android</button></div>
-      <a class="btn dark small" href="#install">Download</a>
+      <div style="display:flex; gap:6px; align-items:center"><a class="btn light small lang" href="pt/" data-lang="pt">Português</a><a class="btn dark small" href="#install">Download</a></div>
     </div>
   </nav>
 
@@ -248,7 +257,7 @@
 
     <footer>
       <span>Made by Vitor Baltazar · GPL-3.0 License</span>
-      <span><a href="https://ko-fi.com/vitorsb">Buy me a coffee</a> · <a href="https://github.com/vitorsb21/signalo">GitHub (Mac)</a> · <a href="https://github.com/vitorsb21/signalo-android">GitHub (Android)</a></span>
+      <span><a href="pt/" data-lang="pt">Português</a> · <a href="https://ko-fi.com/vitorsb">Buy me a coffee</a> · <a href="https://github.com/vitorsb21/signalo">GitHub (Mac)</a> · <a href="https://github.com/vitorsb21/signalo-android">GitHub (Android)</a></span>
     </footer>
   </main>
 
@@ -261,7 +270,8 @@
     // Chave Mac | Android. Começa pelo aparelho de quem visita (ou pelo #mac / #android do link).
     function escolher(p) {
       document.body.dataset.plat = p;
-      document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === p));
+      document.querySelectorAll("[data-lang]").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("lang", a.dataset.lang); } catch (e) {} }));
+    document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === p));
       document.querySelectorAll(".video video").forEach((v) => {
         if (v.dataset.so === p) {
           if (!v.getAttribute("src")) v.src = v.dataset.src;
