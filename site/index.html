@@ -119,23 +119,32 @@
       display: flex; align-items: center; justify-content: center; margin-top: 1px;
     }
     .center { text-align: center; margin-top: 36px; }
-    .tag {
-      display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
-      background: rgba(52, 199, 89, 0.14); color: #1f8a3b; font-size: 12px; font-weight: 600;
-      vertical-align: 3px; letter-spacing: 0;
-    }
-    /* Celulares (Android) */
-    .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 44px; }
-    .phones img {
-      width: 100%; height: auto; display: block; border-radius: 26px;
-      border: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(20, 50, 110, 0.28);
-    }
-    .phones figcaption { text-align: center; font-size: 14px; color: var(--sub); margin-top: 12px; }
-    /* Instalar: Mac e Android lado a lado */
-    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; }
-    .duo h3 { font-size: 22px; letter-spacing: -0.01em; text-align: center; }
-    .duo .steps { margin-top: 10px; }
     .coffee { text-align: center; }
+
+    /* Chave Mac | Android: o que é de uma plataforma some quando a outra está escolhida */
+    body[data-plat="mac"] [data-so="android"],
+    body[data-plat="android"] [data-so="mac"] { display: none !important; }
+    .switch {
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr;
+      padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, 0.06);
+    }
+    .switch button {
+      position: relative; z-index: 1; border: 0; background: none; cursor: pointer;
+      font: inherit; font-size: 17px; font-weight: 600; color: var(--sub);
+      padding: 9px 26px; border-radius: 999px; transition: color 0.2s ease;
+    }
+    .switch button[aria-pressed="true"] { color: var(--ink); }
+    .switch i {
+      position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+      border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+      transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+    body[data-plat="android"] .switch i { transform: translateX(100%); }
+    header .switch { margin-top: 30px; }
+    nav .switch { padding: 3px; }
+    nav .switch button { font-size: 14px; padding: 6px 16px; }
+    nav .switch i { top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); }
+    .solo { max-width: 620px; margin: 0 auto; }
 
     footer {
       margin-top: 110px; padding: 30px 0 40px; border-top: 1px solid var(--line);
@@ -151,18 +160,18 @@
 
     @media (max-width: 760px) {
       .grid { grid-template-columns: 1fr; }
-      .phones { grid-template-columns: 1fr 1fr; }
-      .duo { grid-template-columns: 1fr; gap: 50px; }
+      nav .switch { display: none; }
       header { padding: 60px 0 36px; }
       .lead { font-size: 18px; }
       section { padding-top: 70px; }
     }
   </style>
 </head>
-<body>
+<body data-plat="mac">
   <nav>
     <div class="pill">
       <a class="brand" href="#"><img src="img/logo.png" alt="">Signalo</a>
+      <div class="switch" aria-label="Platform"><i></i><button type="button" data-p="mac">Mac</button><button type="button" data-p="android">Android</button></div>
       <a class="btn dark small" href="#install">Download</a>
     </div>
   </nav>
@@ -172,48 +181,43 @@
       <img class="icon" src="img/logo.png" alt="Signalo icon">
       <h1>Your Wi‑Fi,<br><span>live.</span></h1>
       <p class="lead">A free app for Mac and Android that shows how strong your Wi‑Fi is right now, whether the router or the internet is slowing you down, and how far your router reaches.</p>
+      <div class="switch" aria-label="Platform"><i></i><button type="button" data-p="mac">Mac</button><button type="button" data-p="android">Android</button></div>
       <div class="ctas">
-        <a class="btn dark" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a>
-        <a class="btn dark" href="https://github.com/vitorsb21/signalo-android/releases/latest/download/Signalo.apk">Download for Android</a>
+        <a class="btn dark" data-so="mac" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a>
+        <a class="btn dark" data-so="android" href="https://github.com/vitorsb21/signalo-android/releases/latest/download/Signalo.apk">Download for Android</a>
       </div>
-      <p class="meta">Free · Mac: macOS 13 or later, Intel and Apple Silicon · Android 8 or later · <a href="#install" style="text-decoration:underline">How to install</a></p>
+      <p class="meta" data-so="mac">Free · macOS 13 or later, Intel and Apple Silicon · <a href="#install" style="text-decoration:underline">How to install</a></p>
+      <p class="meta" data-so="android">Free · Android 8 or later · English and Portuguese · <a href="#install" style="text-decoration:underline">How to install</a></p>
     </header>
 
     <div class="video reveal">
-      <video src="signalo-demo.mp4" poster="img/poster.jpg" autoplay muted loop playsinline></video>
+      <video data-so="mac" data-src="signalo-mac.mp4" poster="img/poster-mac.jpg" muted loop playsinline preload="none"></video>
+      <video data-so="android" data-src="signalo-android.mp4" poster="img/poster-android.jpg" muted loop playsinline preload="none"></video>
     </div>
 
     <section id="features">
       <h2 class="reveal">Everything about your Wi‑Fi.<br>In plain English.</h2>
       <div class="grid">
         <div class="card reveal"><i style="--u:url(img/wifi.png)"></i><h3>Live signal</h3><p>Signal strength every second, in percent and dBm, with a simple rating from Excellent to Very weak.</p></div>
+        <div class="card reveal" data-so="mac"><i style="--u:url(img/info.circle.fill.png)"></i><h3>Wi‑Fi details</h3><p>Link speed, interference, band and channel, each explained in one short line.</p></div>
+        <div class="card reveal" data-so="android"><i style="--u:url(img/info.circle.fill.png)"></i><h3>Wi‑Fi details</h3><p>Link speed, Wi‑Fi type (Wi‑Fi 4 to 7), band and channel, each explained in one short line.</p></div>
         <div class="card reveal"><i style="--u:url(img/network.png)"></i><h3>Wi‑Fi or internet?</h3><p>See how fast your router and the internet answer, so you know who's slowing you down.</p></div>
         <div class="card reveal"><i style="--u:url(img/speedometer.png)"></i><h3>Speed test</h3><p>Download and upload in about 15 seconds, only when you press the button. Past tests stay in a history.</p></div>
+        <div class="card reveal"><i style="--u:url(img/chart.xyaxis.line.png)"></i><h3>Signal chart</h3><p>See how your signal moved over the last 5 minutes.</p></div>
         <div class="card reveal"><i style="--u:url(img/wifi.router.fill.png)"></i><h3>Router range</h3><p>A map of how far excellent, good and weak signal reach, in meters or feet.</p></div>
         <div class="card reveal"><i style="--u:url(img/scope.png)"></i><h3>Calibrate in one click</h3><p>Stand next to your router and press one button for better distance estimates.</p></div>
-        <div class="card reveal"><i style="--u:url(img/lock.fill.png)"></i><h3>Private</h3><p>No account, no tracking. Nothing leaves your device. Free and open source.</p></div>
         <div class="card reveal"><i style="--u:url(img/dot.radiowaves.left.and.right.png)"></i><h3>Neighbor channels</h3><p>See which nearby networks share your channel, and a plain answer on whether you should switch.</p></div>
-        <div class="card reveal"><i style="--u:url(img/house.fill.png)"></i><h3>Rooms<span class="tag">Android</span></h3><p>Save each room's signal and see where your Wi‑Fi is strongest, from best to worst.</p></div>
-        <div class="card reveal"><i style="--u:url(img/speaker.wave.2.fill.png)"></i><h3>Find it by sound<span class="tag">Android</span></h3><p>Walk around with the beep on. The stronger the signal, the faster it beeps.</p></div>
-      </div>
-    </section>
-
-    <section id="android">
-      <h2 class="reveal">Now on Android too.</h2>
-      <p class="lead reveal" style="text-align:center">The same Signalo in your pocket, plus rooms, a signal beep and a home screen widget. In English and Portuguese.</p>
-      <div class="phones reveal">
-        <figure><img src="img/android-live.jpg" alt="Signalo on Android, Live tab" loading="lazy"><figcaption>Live</figcaption></figure>
-        <figure><img src="img/android-range.jpg" alt="Signalo on Android, Range tab" loading="lazy"><figcaption>Range</figcaption></figure>
-        <figure><img src="img/android-neighbors.jpg" alt="Signalo on Android, Neighbors tab" loading="lazy"><figcaption>Neighbors</figcaption></figure>
-        <figure><img src="img/android-rooms.jpg" alt="Signalo on Android, Rooms tab" loading="lazy"><figcaption>Rooms</figcaption></figure>
+        <div class="card reveal" data-so="android"><i style="--u:url(img/house.fill.png)"></i><h3>Rooms</h3><p>Save each room's signal and see where your Wi‑Fi is strongest, from best to worst.</p></div>
+        <div class="card reveal" data-so="android"><i style="--u:url(img/speaker.wave.2.fill.png)"></i><h3>Find it by sound</h3><p>Walk around with the beep on. The stronger the signal, the faster it beeps.</p></div>
+        <div class="card reveal" data-so="android"><i style="--u:url(img/square.grid.2x2.fill.png)"></i><h3>Home screen widget</h3><p>Your signal on the home screen, without opening the app.</p></div>
+        <div class="card reveal"><i style="--u:url(img/lock.fill.png)"></i><h3>Private</h3><p>No account, no tracking. Nothing leaves your device. Free and open source.</p></div>
       </div>
     </section>
 
     <section id="install">
       <h2 class="reveal">Install in a minute.</h2>
-      <div class="duo">
-        <div class="reveal">
-          <h3>Mac</h3>
+      <div class="solo">
+        <div data-so="mac">
           <ol class="steps">
             <li>Download Signalo.dmg, open it and drag Signalo to Applications.</li>
             <li>Open Signalo. macOS will block it the first time, because it isn't from the App Store. Click Done.</li>
@@ -222,8 +226,7 @@
           </ol>
           <div class="center"><a class="btn dark" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a></div>
         </div>
-        <div class="reveal">
-          <h3>Android</h3>
+        <div data-so="android">
           <ol class="steps">
             <li>On your phone, download Signalo.apk and open it.</li>
             <li>Android asks to allow installing apps from your browser. Allow it once.</li>
@@ -254,6 +257,21 @@
       itens.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } });
     }, { threshold: 0.15 });
     document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    // Chave Mac | Android. Começa pelo aparelho de quem visita (ou pelo #mac / #android do link).
+    function escolher(p) {
+      document.body.dataset.plat = p;
+      document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === p));
+      document.querySelectorAll(".video video").forEach((v) => {
+        if (v.dataset.so === p) {
+          if (!v.getAttribute("src")) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        } else v.pause();
+      });
+    }
+    document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => escolher(b.dataset.p)));
+    const pedido = location.hash.slice(1);
+    escolher(pedido === "android" || pedido === "mac" ? pedido : /Android/i.test(navigator.userAgent) ? "android" : "mac");
   </script>
 </body>
 </html>
