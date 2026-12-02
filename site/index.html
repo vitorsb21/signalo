@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Signalo for Mac</title>
-  <meta name="description" content="A free Wi-Fi meter for your Mac: live signal strength, router vs internet response, a speed test, and how far your router reaches.">
-  <meta property="og:title" content="Signalo for Mac">
-  <meta property="og:description" content="Your Wi-Fi, live. A free, private Wi-Fi meter for your Mac.">
+  <title>Signalo: your Wi‑Fi, live. For Mac and Android</title>
+  <meta name="description" content="A free Wi-Fi meter for Mac and Android: live signal strength, router vs internet response, a speed test, how far your router reaches, and neighbor channels.">
+  <meta property="og:title" content="Signalo for Mac and Android">
+  <meta property="og:description" content="Your Wi-Fi, live. A free, private Wi-Fi meter for Mac and Android.">
   <meta property="og:image" content="img/poster.jpg">
   <link rel="icon" href="img/favicon.png">
   <style>
@@ -119,6 +119,22 @@
       display: flex; align-items: center; justify-content: center; margin-top: 1px;
     }
     .center { text-align: center; margin-top: 36px; }
+    .tag {
+      display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(52, 199, 89, 0.14); color: #1f8a3b; font-size: 12px; font-weight: 600;
+      vertical-align: 3px; letter-spacing: 0;
+    }
+    /* Celulares (Android) */
+    .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 44px; }
+    .phones img {
+      width: 100%; height: auto; display: block; border-radius: 26px;
+      border: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(20, 50, 110, 0.28);
+    }
+    .phones figcaption { text-align: center; font-size: 14px; color: var(--sub); margin-top: 12px; }
+    /* Instalar: Mac e Android lado a lado */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; }
+    .duo h3 { font-size: 22px; letter-spacing: -0.01em; text-align: center; }
+    .duo .steps { margin-top: 10px; }
     .coffee { text-align: center; }
 
     footer {
@@ -135,6 +151,8 @@
 
     @media (max-width: 760px) {
       .grid { grid-template-columns: 1fr; }
+      .phones { grid-template-columns: 1fr 1fr; }
+      .duo { grid-template-columns: 1fr; gap: 50px; }
       header { padding: 60px 0 36px; }
       .lead { font-size: 18px; }
       section { padding-top: 70px; }
@@ -145,7 +163,7 @@
   <nav>
     <div class="pill">
       <a class="brand" href="#"><img src="img/logo.png" alt="">Signalo</a>
-      <a class="btn dark small" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download</a>
+      <a class="btn dark small" href="#install">Download</a>
     </div>
   </nav>
 
@@ -153,12 +171,12 @@
     <header>
       <img class="icon" src="img/logo.png" alt="Signalo icon">
       <h1>Your Wi‑Fi,<br><span>live.</span></h1>
-      <p class="lead">A free Mac app that shows how strong your Wi‑Fi is right now, whether the router or the internet is slowing you down, and how far your router reaches.</p>
+      <p class="lead">A free app for Mac and Android that shows how strong your Wi‑Fi is right now, whether the router or the internet is slowing you down, and how far your router reaches.</p>
       <div class="ctas">
         <a class="btn dark" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a>
-        <a class="btn light" href="https://github.com/vitorsb21/signalo">View on GitHub</a>
+        <a class="btn dark" href="https://github.com/vitorsb21/signalo-android/releases/latest/download/Signalo.apk">Download for Android</a>
       </div>
-      <p class="meta">Free · 1 MB · Intel and Apple Silicon · macOS 13 or later</p>
+      <p class="meta">Free · Mac: macOS 13 or later, Intel and Apple Silicon · Android 8 or later · <a href="#install" style="text-decoration:underline">How to install</a></p>
     </header>
 
     <div class="video reveal">
@@ -170,23 +188,50 @@
       <div class="grid">
         <div class="card reveal"><i style="--u:url(img/wifi.png)"></i><h3>Live signal</h3><p>Signal strength every second, in percent and dBm, with a simple rating from Excellent to Very weak.</p></div>
         <div class="card reveal"><i style="--u:url(img/network.png)"></i><h3>Wi‑Fi or internet?</h3><p>See how fast your router and the internet answer, so you know who's slowing you down.</p></div>
-        <div class="card reveal"><i style="--u:url(img/speedometer.png)"></i><h3>Speed test</h3><p>Download and upload in about 15 seconds. It only runs when you press the button.</p></div>
+        <div class="card reveal"><i style="--u:url(img/speedometer.png)"></i><h3>Speed test</h3><p>Download and upload in about 15 seconds, only when you press the button. Past tests stay in a history.</p></div>
         <div class="card reveal"><i style="--u:url(img/wifi.router.fill.png)"></i><h3>Router range</h3><p>A map of how far excellent, good and weak signal reach, in meters or feet.</p></div>
         <div class="card reveal"><i style="--u:url(img/scope.png)"></i><h3>Calibrate in one click</h3><p>Stand next to your router and press one button for better distance estimates.</p></div>
-        <div class="card reveal"><i style="--u:url(img/lock.fill.png)"></i><h3>Private</h3><p>No account, no tracking. Nothing leaves your Mac. Free and open source.</p></div>
+        <div class="card reveal"><i style="--u:url(img/lock.fill.png)"></i><h3>Private</h3><p>No account, no tracking. Nothing leaves your device. Free and open source.</p></div>
+        <div class="card reveal"><i style="--u:url(img/dot.radiowaves.left.and.right.png)"></i><h3>Neighbor channels</h3><p>See which nearby networks share your channel, and a plain answer on whether you should switch.</p></div>
+        <div class="card reveal"><i style="--u:url(img/house.fill.png)"></i><h3>Rooms<span class="tag">Android</span></h3><p>Save each room's signal and see where your Wi‑Fi is strongest, from best to worst.</p></div>
+        <div class="card reveal"><i style="--u:url(img/speaker.wave.2.fill.png)"></i><h3>Find it by sound<span class="tag">Android</span></h3><p>Walk around with the beep on. The stronger the signal, the faster it beeps.</p></div>
+      </div>
+    </section>
+
+    <section id="android">
+      <h2 class="reveal">Now on Android too.</h2>
+      <p class="lead reveal" style="text-align:center">The same Signalo in your pocket, plus rooms, a signal beep and a home screen widget. In English and Portuguese.</p>
+      <div class="phones reveal">
+        <figure><img src="img/android-live.jpg" alt="Signalo on Android, Live tab" loading="lazy"><figcaption>Live</figcaption></figure>
+        <figure><img src="img/android-range.jpg" alt="Signalo on Android, Range tab" loading="lazy"><figcaption>Range</figcaption></figure>
+        <figure><img src="img/android-neighbors.jpg" alt="Signalo on Android, Neighbors tab" loading="lazy"><figcaption>Neighbors</figcaption></figure>
+        <figure><img src="img/android-rooms.jpg" alt="Signalo on Android, Rooms tab" loading="lazy"><figcaption>Rooms</figcaption></figure>
       </div>
     </section>
 
     <section id="install">
       <h2 class="reveal">Install in a minute.</h2>
-      <ol class="steps reveal">
-        <li>Download Signalo.dmg, open it and drag Signalo to Applications.</li>
-        <li>Open Signalo. macOS will block it the first time, because it isn't from the App Store. Click Done.</li>
-        <li>Go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway.</li>
-        <li>Click Continue, then Allow when macOS asks for Location. macOS needs it to show your network's name. Signalo never reads where you are.</li>
-      </ol>
-      <div class="center reveal">
-        <a class="btn dark" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a>
+      <div class="duo">
+        <div class="reveal">
+          <h3>Mac</h3>
+          <ol class="steps">
+            <li>Download Signalo.dmg, open it and drag Signalo to Applications.</li>
+            <li>Open Signalo. macOS will block it the first time, because it isn't from the App Store. Click Done.</li>
+            <li>Go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway.</li>
+            <li>Click Continue, then Allow when macOS asks for Location. macOS needs it to show your network's name. Signalo never reads where you are.</li>
+          </ol>
+          <div class="center"><a class="btn dark" href="https://github.com/vitorsb21/signalo/releases/latest/download/Signalo.dmg">Download for Mac</a></div>
+        </div>
+        <div class="reveal">
+          <h3>Android</h3>
+          <ol class="steps">
+            <li>On your phone, download Signalo.apk and open it.</li>
+            <li>Android asks to allow installing apps from your browser. Allow it once.</li>
+            <li>Tap Install. Signalo isn't on the Play Store yet, so Play Protect may warn you the first time. Tap Install anyway.</li>
+            <li>Tap Continue, then allow Location. Android needs it to show your network's name and the networks around you. Signalo never reads where you are.</li>
+          </ol>
+          <div class="center"><a class="btn dark" href="https://github.com/vitorsb21/signalo-android/releases/latest/download/Signalo.apk">Download for Android</a></div>
+        </div>
       </div>
     </section>
 
@@ -200,7 +245,7 @@
 
     <footer>
       <span>Made by Vitor Baltazar · GPL-3.0 License</span>
-      <span><a href="https://ko-fi.com/vitorsb">Buy me a coffee</a> · <a href="https://github.com/vitorsb21/signalo">GitHub</a></span>
+      <span><a href="https://ko-fi.com/vitorsb">Buy me a coffee</a> · <a href="https://github.com/vitorsb21/signalo">GitHub (Mac)</a> · <a href="https://github.com/vitorsb21/signalo-android">GitHub (Android)</a></span>
     </footer>
   </main>
 
